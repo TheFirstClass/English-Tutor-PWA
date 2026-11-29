@@ -31,6 +31,13 @@
         </div>
       </div>
       <div id="unity-warning" aria-live="assertive"></div>
+      <dialog id="interview-audio-setup" aria-labelledby="interview-audio-title">
+        <h2 id="interview-audio-title">Get ready to speak</h2>
+        <p>Allow microphone access before you start the interview.</p>
+        <button id="interview-audio-enable" type="button">Enable microphone &amp; continue</button>
+        <button id="interview-audio-back" type="button">Back</button>
+        <p id="interview-audio-status" role="status"></p>
+      </dialog>
     </div>
     <script>
       window.addEventListener("load", function () {
@@ -44,6 +51,46 @@
       var progressBarFull = document.querySelector("#unity-progress-bar-full");
       var loadingPercentage = document.querySelector("#unity-loading-percentage");
       var warningBanner = document.querySelector("#unity-warning");
+      var interviewAudioDebug = new URLSearchParams(location.search).get("audioDebug") === "1";
+      var interviewAudioLog = [];
+
+      window.recordInterviewAudioDiagnostic = function (message) {
+        console.info("[Interview audio]", message);
+        if (!interviewAudioDebug) return;
+        interviewAudioLog.push(new Date().toISOString() + " " + message);
+        if (interviewAudioLog.length > 80) interviewAudioLog.shift();
+      };
+
+      if (interviewAudioDebug) {
+        var audioDebugButton = document.createElement("button");
+        audioDebugButton.id = "interview-audio-debug";
+        audioDebugButton.type = "button";
+        audioDebugButton.textContent = "Audio log";
+        audioDebugButton.onclick = function () {
+          var panel = document.getElementById("interview-audio-log");
+          if (!panel) {
+            panel = document.createElement("dialog");
+            panel.id = "interview-audio-log";
+            var close = document.createElement("button");
+            close.type = "button";
+            close.textContent = "Close";
+            close.onclick = function () {
+              if (typeof panel.close === "function") panel.close();
+              else panel.removeAttribute("open");
+            };
+            var report = document.createElement("textarea");
+            report.readOnly = true;
+            report.setAttribute("aria-label", "Interview audio log");
+            panel.append(report, close);
+            document.body.appendChild(panel);
+          }
+          panel.querySelector("textarea").value = interviewAudioLog.join("\n") || "No audio events yet.";
+          if (typeof panel.showModal === "function") panel.showModal();
+          else panel.setAttribute("open", "");
+          panel.querySelector("textarea").select();
+        };
+        document.getElementById("unity-container").appendChild(audioDebugButton);
+      }
 
       function unityShowBanner(message, type) {
         function updateBannerVisibility() {
@@ -79,6 +126,10 @@
         productVersion: "0.0.56",
         showBanner: unityShowBanner
       };
+      if (interviewAudioDebug) {
+        window.recordInterviewAudioDiagnostic(
+          "Build " + config.productVersion + ", browser: " + navigator.userAgent);
+      }
 
 
       loadingBar.style.display = "grid";
