@@ -55,9 +55,10 @@
       var interviewAudioLog = [];
 
       window.recordInterviewAudioDiagnostic = function (message) {
-        console.info("[Interview audio]", message);
+        var timestamp = new Date().toISOString();
+        console.info("[Interview audio]", timestamp, message);
         if (!interviewAudioDebug) return;
-        interviewAudioLog.push(new Date().toISOString() + " " + message);
+        interviewAudioLog.push(timestamp + " " + message);
         if (interviewAudioLog.length > 80) interviewAudioLog.shift();
       };
 
@@ -123,7 +124,7 @@
         streamingAssetsUrl: "StreamingAssets",
         companyName: "FirstClass",
         productName: "Classyk",
-        productVersion: "0.0.58",
+        productVersion: "0.0.59",
         showBanner: unityShowBanner
       };
       if (interviewAudioDebug) {
